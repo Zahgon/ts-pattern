@@ -4,12 +4,6 @@
  */
 export class NonExhaustiveError extends Error {
   constructor(public input: unknown) {
-    let displayedValue;
-    try {
-      displayedValue = JSON.stringify(input);
-    } catch (e) {
-      displayedValue = input;
-    }
-    super(`Pattern matching error: no pattern matches value ${displayedValue}`);
+      throw new Error("STUB");
   }
 }

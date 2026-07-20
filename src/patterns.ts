@@ -137,11 +137,11 @@ function chainable<pattern extends Matcher<any, any, any, any, any>>(
   pattern: pattern
 ): Chainable<pattern> {
   return Object.assign(pattern, {
-    optional: () => optional(pattern),
-    and: (p2: any) => intersection(pattern, p2),
-    or: (p2: any) => union(pattern, p2),
+    optional: () => { throw new Error("STUB"); },
+    and: (p2: any) => { throw new Error("STUB"); },
+    or: (p2: any) => { throw new Error("STUB"); },
     select: (key: any) =>
-      key === undefined ? select(pattern) : select(key, pattern),
+      { throw new Error("STUB"); },
   }) as Chainable<pattern>;
 }
 
@@ -157,7 +157,7 @@ const variadic = <pattern extends {}>(pattern: pattern): Variadic<pattern> =>
         { done: true, value: undefined },
       ];
       return {
-        next: () => values[i++] ?? values.at(-1)!,
+        next: () => { throw new Error("STUB"); },
       };
     },
   });
@@ -166,11 +166,9 @@ function arrayChainable<pattern extends Matcher<any, any, any, any, any>>(
   pattern: pattern
 ): ArrayChainable<pattern> {
   return Object.assign(variadic(pattern), {
-    optional: () => arrayChainable(optional(pattern)),
+    optional: () => { throw new Error("STUB"); },
     select: (key: any) =>
-      arrayChainable(
-        key === undefined ? select(pattern) : select(key, pattern)
-      ),
+      { throw new Error("STUB"); },
   }) as any;
 }
 
@@ -192,25 +190,8 @@ export function optional<
 >(pattern: pattern): Chainable<OptionalP<input, pattern>, 'optional'> {
   return chainable({
     [matcher]() {
-      return {
-        match: <UnknownInput>(value: UnknownInput | input) => {
-          let selections: Record<string, unknown[]> = {};
-          const selector = (key: string, value: any) => {
-            selections[key] = value;
-          };
-          if (value === undefined) {
-            getSelectionKeys(pattern).forEach((key) =>
-              selector(key, undefined)
-            );
-            return { matched: true, selections };
-          }
-          const matched = matchPattern(pattern, value, selector);
-          return { matched, selections };
-        },
-        getSelectionKeys: () => getSelectionKeys(pattern),
-        matcherType: 'optional',
-      };
-    },
+          throw new Error("STUB");
+      },
   });
 }
 
@@ -248,36 +229,8 @@ export function array(
 ): ArrayChainable<ArrayP<any, any>> {
   return arrayChainable({
     [matcher]() {
-      return {
-        match: (value: any) => {
-          if (!Array.isArray(value)) return { matched: false };
-
-          if (args.length === 0) return { matched: true };
-
-          const pattern = args[0];
-          let selections: Record<string, unknown[]> = {};
-
-          if (value.length === 0) {
-            getSelectionKeys(pattern).forEach((key) => {
-              selections[key] = [];
-            });
-            return { matched: true, selections };
-          }
-
-          const selector = (key: string, value: unknown) => {
-            selections[key] = (selections[key] || []).concat([value]);
-          };
-
-          const matched = value.every((v) =>
-            matchPattern(pattern, v, selector)
-          );
-
-          return { matched, selections };
-        },
-        getSelectionKeys: () =>
-          args.length === 0 ? [] : getSelectionKeys(args[0]),
-      };
-    },
+          throw new Error("STUB");
+      },
   });
 }
 
@@ -300,45 +253,11 @@ export function set<
   input,
   const pattern extends Pattern<WithDefault<UnwrapSet<input>, unknown>>
 >(...args: [pattern?: pattern]): Chainable<SetP<input, pattern>> {
-  return chainable({
-    [matcher]() {
-      return {
-        match: <UnknownInput>(value: UnknownInput | input) => {
-          if (!(value instanceof Set)) return { matched: false };
-
-          let selections: Record<string, unknown[]> = {};
-
-          if (value.size === 0) {
-            return { matched: true, selections };
-          }
-
-          if (args.length === 0) return { matched: true };
-
-          const selector = (key: string, value: unknown) => {
-            selections[key] = (selections[key] || []).concat([value]);
-          };
-
-          const pattern = args[0];
-
-          const matched = setEvery(value, (v) =>
-            matchPattern(pattern, v, selector)
-          );
-
-          return { matched, selections };
-        },
-        getSelectionKeys: () =>
-          args.length === 0 ? [] : getSelectionKeys(args[0]),
-      };
-    },
-  });
+    throw new Error("STUB");
 }
 
 const setEvery = <T>(set: Set<T>, predicate: (value: T) => boolean) => {
-  for (const value of set) {
-    if (predicate(value)) continue;
-    return false;
-  }
-  return true;
+    throw new Error("STUB");
 };
 
 /**
@@ -366,56 +285,14 @@ export function map<
 >(
   ...args: [patternKey?: pkey, patternValue?: pvalue]
 ): Chainable<MapP<input, pkey, pvalue>> {
-  return chainable({
-    [matcher]() {
-      return {
-        match: <UnknownInput>(value: UnknownInput | input) => {
-          if (!(value instanceof Map)) return { matched: false };
-
-          let selections: Record<string, unknown[]> = {};
-
-          if (value.size === 0) {
-            return { matched: true, selections };
-          }
-
-          const selector = (key: string, value: unknown) => {
-            selections[key] = (selections[key] || []).concat([value]);
-          };
-
-          if (args.length === 0) return { matched: true };
-          if (args.length === 1) {
-            throw new Error(
-              `\`P.map\` wasn\'t given enough arguments. Expected (key, value), received ${args[0]?.toString()}`
-            );
-          }
-          const [patternKey, patternValue] = args;
-
-          const matched = mapEvery(value, (v, k) => {
-            const keyMatch = matchPattern(patternKey, k, selector);
-            const valueMatch = matchPattern(patternValue, v, selector);
-            return keyMatch && valueMatch;
-          });
-
-          return { matched, selections };
-        },
-        getSelectionKeys: () =>
-          args.length === 0
-            ? []
-            : [...getSelectionKeys(args[0]), ...getSelectionKeys(args[1])],
-      };
-    },
-  });
+    throw new Error("STUB");
 }
 
 const mapEvery = <K, T>(
   map: Map<K, T>,
   predicate: (value: T, key: K) => boolean
 ) => {
-  for (const [key, value] of map.entries()) {
-    if (predicate(value, key)) continue;
-    return false;
-  }
-  return true;
+    throw new Error("STUB");
 };
 
 /**
@@ -445,73 +322,14 @@ export function record<
 export function record(
   ...args: [patternKey?: unknown, patternValue?: unknown]
 ): Chainable<RecordP<unknown, unknown, unknown>> {
-  return chainable({
-    [matcher]() {
-      return {
-        match: (value: unknown) => {
-          if (
-            value === null ||
-            typeof value !== 'object' ||
-            Array.isArray(value)
-          ) {
-            return { matched: false };
-          }
-
-          if (args.length === 0) {
-            throw new Error(
-              `\`P.record\` wasn\'t given enough arguments. Expected (value) or (key, value), received ${args[0]?.toString()}`
-            );
-          }
-
-          let selections: Record<string, unknown[]> = {};
-
-          const selector = (key: string, value: unknown) => {
-            selections[key] = (selections[key] || []).concat([value]);
-          };
-
-          const [patternKey, patternValue] =
-            args.length === 1 ? [string, args[0]] : args;
-
-          const matched = recordEvery(value, (k, v) => {
-            // since number keys are coerced to strings, we need to coerce them back to numbers if the pattern is `number`
-            const coercedKey =
-              typeof k === 'string' && !Number.isNaN(Number(k))
-                ? Number(k)
-                : null;
-
-            const coercedKeyMatch =
-              coercedKey !== null
-                ? matchPattern(patternKey, coercedKey, selector)
-                : false;
-
-            const keyMatch = matchPattern(patternKey, k, selector);
-
-            const valueMatch = matchPattern(patternValue, v, selector);
-
-            return (keyMatch || coercedKeyMatch) && valueMatch;
-          });
-
-          return { matched, selections };
-        },
-        getSelectionKeys: () =>
-          args.length === 0
-            ? []
-            : [...getSelectionKeys(args[0]), ...getSelectionKeys(args[1])],
-      };
-    },
-  });
+    throw new Error("STUB");
 }
 
 const recordEvery = <K extends PropertyKey, T>(
   record: Record<K, T>,
   predicate: (key: K, value: T) => boolean
 ) => {
-  const keys = Reflect.ownKeys(record);
-  for (const key of keys) {
-    if (predicate(key as K, record[key as K] as T)) continue;
-    return false;
-  }
-  return true;
+    throw new Error("STUB");
 };
 
 /**
@@ -538,21 +356,7 @@ export function intersection<
   const patterns extends readonly [Pattern<input>, ...Pattern<input>[]]
 >(...patterns: patterns): Chainable<AndP<input, patterns>> {
   return chainable({
-    [matcher]: () => ({
-      match: (value) => {
-        let selections: Record<string, unknown[]> = {};
-        const selector = (key: string, value: any) => {
-          selections[key] = value;
-        };
-        const matched = (patterns as readonly UnknownValuePattern[]).every(
-          (p) => matchPattern(p, value, selector)
-        );
-        return { matched, selections };
-      },
-      getSelectionKeys: () =>
-        flatMap(patterns as readonly UnknownValuePattern[], getSelectionKeys),
-      matcherType: 'and',
-    }),
+    [matcher]: () => { throw new Error("STUB"); },
   });
 }
 
@@ -574,25 +378,7 @@ export function union<
   const patterns extends readonly [Pattern<input>, ...Pattern<input>[]]
 >(...patterns: patterns): Chainable<OrP<input, patterns>> {
   return chainable({
-    [matcher]: () => ({
-      match: <UnknownInput>(value: UnknownInput | input) => {
-        let selections: Record<string, unknown[]> = {};
-        const selector = (key: string, value: any) => {
-          selections[key] = value;
-        };
-        flatMap(
-          patterns as readonly UnknownValuePattern[],
-          getSelectionKeys
-        ).forEach((key) => selector(key, undefined));
-        const matched = (patterns as readonly UnknownValuePattern[]).some((p) =>
-          matchPattern(p, value, selector)
-        );
-        return { matched, selections };
-      },
-      getSelectionKeys: () =>
-        flatMap(patterns as readonly UnknownValuePattern[], getSelectionKeys),
-      matcherType: 'or',
-    }),
+    [matcher]: () => { throw new Error("STUB"); },
   });
 }
 
@@ -612,15 +398,7 @@ export function not<
   input,
   const pattern extends Pattern<input> | UnknownValuePattern
 >(pattern: pattern): Chainable<NotP<input, pattern>> {
-  return chainable({
-    [matcher]: () => ({
-      match: <UnknownInput>(value: UnknownInput | input) => ({
-        matched: !matchPattern(pattern, value, () => {}),
-      }),
-      getSelectionKeys: () => [],
-      matcherType: 'not',
-    }),
-  });
+    throw new Error("STUB");
 }
 
 /**
@@ -650,11 +428,7 @@ export function when<input, predicate extends (value: input) => unknown>(
   predicate extends (value: any) => value is infer narrowed ? narrowed : never
 > {
   return {
-    [matcher]: () => ({
-      match: <UnknownInput>(value: UnknownInput | input) => ({
-        matched: Boolean(predicate(value as input)),
-      }),
-    }),
+    [matcher]: () => { throw new Error("STUB"); },
   };
 }
 
@@ -706,33 +480,13 @@ export function select(
       : args[0];
   return chainable({
     [matcher]() {
-      return {
-        match: (value) => {
-          let selections: Record<string, unknown> = {
-            [key ?? symbols.anonymousSelectKey]: value,
-          };
-          const selector = (key: string, value: any) => {
-            selections[key] = value;
-          };
-          return {
-            matched:
-              pattern === undefined
-                ? true
-                : matchPattern(pattern, value, selector),
-            selections: selections,
-          };
-        },
-        getSelectionKeys: () =>
-          [key ?? symbols.anonymousSelectKey].concat(
-            pattern === undefined ? [] : getSelectionKeys(pattern)
-          ),
-      };
-    },
+          throw new Error("STUB");
+      },
   });
 }
 
 function isUnknown(x: unknown): x is unknown {
-  return true;
+    throw new Error("STUB");
 }
 
 function isNumber<T>(x: T | number): x is number {
@@ -744,7 +498,7 @@ function isString<T>(x: T | string): x is string {
 }
 
 function isBoolean<T>(x: T | boolean): x is boolean {
-  return typeof x === 'boolean';
+    throw new Error("STUB");
 }
 
 function isBigInt<T>(x: T | bigint): x is bigint {
@@ -752,22 +506,21 @@ function isBigInt<T>(x: T | bigint): x is bigint {
 }
 
 function isSymbol<T>(x: T | symbol): x is symbol {
-  return typeof x === 'symbol';
+    throw new Error("STUB");
 }
 
 function isNullish<T>(x: T | null | undefined): x is null | undefined {
-  return x === null || x === undefined;
+    throw new Error("STUB");
 }
 
 function isNonNullable(x: unknown): x is {} {
-  return x !== null && x !== undefined;
+    throw new Error("STUB");
 }
 
 type AnyConstructor = abstract new (...args: any[]) => any;
 
 function isInstanceOf<T extends AnyConstructor>(classConstructor: T) {
-  return (val: unknown): val is InstanceType<T> =>
-    val instanceof classConstructor;
+    throw new Error("STUB");
 }
 
 /**
@@ -817,7 +570,7 @@ export const _ = any;
 const startsWith = <input, const start extends string>(
   start: start
 ): GuardP<input, `${start}${string}`> =>
-  when((value) => isString(value) && value.startsWith(start));
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.string.endsWith(end)` is a pattern, matching **strings** ending with `end`.
@@ -831,7 +584,7 @@ const startsWith = <input, const start extends string>(
 const endsWith = <input, const end extends string>(
   end: end
 ): GuardP<input, `${string}${end}`> =>
-  when((value) => isString(value) && value.endsWith(end));
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.string.minLength(min)` is a pattern, matching **strings** with at least `min` characters.
@@ -843,7 +596,7 @@ const endsWith = <input, const end extends string>(
  *   .with(P.string.minLength(10), () => 'string with more length >= 10')
  */
 const minLength = <const min extends number>(min: min) =>
-  when((value) => isString(value) && value.length >= min);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.string.length(len)` is a pattern, matching **strings** with exactly `len` characters.
@@ -855,7 +608,7 @@ const minLength = <const min extends number>(min: min) =>
  *   .with(P.string.length(10), () => 'strings with length === 10')
  */
 const length = <const len extends number>(len: len) =>
-  when((value) => isString(value) && value.length === len);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.string.maxLength(max)` is a pattern, matching **strings** with at most `max` characters.
@@ -867,7 +620,7 @@ const length = <const len extends number>(len: len) =>
  *   .with(P.string.maxLength(10), () => 'string with more length <= 10')
  */
 const maxLength = <const max extends number>(max: max) =>
-  when((value) => isString(value) && value.length <= max);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.string.includes(substr)` is a pattern, matching **strings** containing `substr`.
@@ -881,7 +634,7 @@ const maxLength = <const max extends number>(max: max) =>
 const includes = <input, const substr extends string>(
   substr: substr
 ): GuardExcludeP<input, string, never> =>
-  when((value) => isString(value) && value.includes(substr));
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.string.regex(expr)` is a pattern, matching **strings** that `expr` regular expression.
@@ -895,25 +648,25 @@ const includes = <input, const substr extends string>(
 const regex = <input, const expr extends string | RegExp>(
   expr: expr
 ): GuardExcludeP<input, string, never> =>
-  when((value) => isString(value) && Boolean(value.match(expr)));
+  when((value) => { throw new Error("STUB"); });
 
 const stringChainable = <pattern extends Matcher<any, any, any, any, any>>(
   pattern: pattern
 ): StringChainable<pattern> =>
   Object.assign(chainable(pattern), {
     startsWith: (str: string) =>
-      stringChainable(intersection(pattern, startsWith(str))),
+      { throw new Error("STUB"); },
     endsWith: (str: string) =>
-      stringChainable(intersection(pattern, endsWith(str))),
+      { throw new Error("STUB"); },
     minLength: (min: number) =>
-      stringChainable(intersection(pattern, minLength(min))),
+      { throw new Error("STUB"); },
     length: (len: number) =>
-      stringChainable(intersection(pattern, length(len))),
+      { throw new Error("STUB"); },
     maxLength: (max: number) =>
-      stringChainable(intersection(pattern, maxLength(max))),
+      { throw new Error("STUB"); },
     includes: (str: string) =>
-      stringChainable(intersection(pattern, includes(str))),
-    regex: (str: string) => stringChainable(intersection(pattern, regex(str))),
+      { throw new Error("STUB"); },
+    regex: (str: string) => { throw new Error("STUB"); },
   }) as any;
 
 /**
@@ -941,7 +694,7 @@ const between = <input, const min extends number, const max extends number>(
   min: min,
   max: max
 ): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && min <= value && max >= value);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.lt(max)` matches **numbers** smaller than `max`.
@@ -955,7 +708,7 @@ const between = <input, const min extends number, const max extends number>(
 const lt = <input, const max extends number>(
   max: max
 ): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && value < max);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.gt(min)` matches **numbers** greater than `min`.
@@ -969,7 +722,7 @@ const lt = <input, const max extends number>(
 const gt = <input, const min extends number>(
   min: min
 ): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && value > min);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.lte(max)` matches **numbers** smaller than or equal to `max`.
@@ -983,7 +736,7 @@ const gt = <input, const min extends number>(
 const lte = <input, const max extends number>(
   max: max
 ): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && value <= max);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.gte(min)` matches **numbers** greater than or equal to `min`.
@@ -997,7 +750,7 @@ const lte = <input, const max extends number>(
 const gte = <input, const min extends number>(
   min: min
 ): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && value >= min);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.int()` matches **integer** numbers.
@@ -1009,7 +762,7 @@ const gte = <input, const min extends number>(
  *   .with(P.number.int(), () => 'an integer')
  */
 const int = <input>(): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && Number.isInteger(value));
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.finite` matches **finite numbers**.
@@ -1021,7 +774,7 @@ const int = <input>(): GuardExcludeP<input, number, never> =>
  *   .with(P.number.finite, () => 'not Infinity')
  */
 const finite = <input>(): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && Number.isFinite(value));
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.positive()` matches **positive** numbers.
@@ -1033,7 +786,7 @@ const finite = <input>(): GuardExcludeP<input, number, never> =>
  *   .with(P.number.positive(), () => 'number > 0')
  */
 const positive = <input>(): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && value > 0);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.number.negative()` matches **negative** numbers.
@@ -1045,22 +798,22 @@ const positive = <input>(): GuardExcludeP<input, number, never> =>
  *   .with(P.number.negative(), () => 'number < 0')
  */
 const negative = <input>(): GuardExcludeP<input, number, never> =>
-  when((value) => isNumber(value) && value < 0);
+  when((value) => { throw new Error("STUB"); });
 
 const numberChainable = <pattern extends Matcher<any, any, any, any, any>>(
   pattern: pattern
 ): NumberChainable<pattern> =>
   Object.assign(chainable(pattern), {
     between: (min: number, max: number) =>
-      numberChainable(intersection(pattern, between(min, max))),
-    lt: (max: number) => numberChainable(intersection(pattern, lt(max))),
-    gt: (min: number) => numberChainable(intersection(pattern, gt(min))),
-    lte: (max: number) => numberChainable(intersection(pattern, lte(max))),
-    gte: (min: number) => numberChainable(intersection(pattern, gte(min))),
-    int: () => numberChainable(intersection(pattern, int())),
-    finite: () => numberChainable(intersection(pattern, finite())),
-    positive: () => numberChainable(intersection(pattern, positive())),
-    negative: () => numberChainable(intersection(pattern, negative())),
+      { throw new Error("STUB"); },
+    lt: (max: number) => { throw new Error("STUB"); },
+    gt: (min: number) => { throw new Error("STUB"); },
+    lte: (max: number) => { throw new Error("STUB"); },
+    gte: (min: number) => { throw new Error("STUB"); },
+    int: () => { throw new Error("STUB"); },
+    finite: () => { throw new Error("STUB"); },
+    positive: () => { throw new Error("STUB"); },
+    negative: () => { throw new Error("STUB"); },
   }) as any;
 
 /**
@@ -1092,7 +845,7 @@ const betweenBigInt = <
   min: min,
   max: max
 ): GuardExcludeP<input, bigint, never> =>
-  when((value) => isBigInt(value) && min <= value && max >= value);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.bigint.lt(max)` matches **bigint** smaller than `max`.
@@ -1106,7 +859,7 @@ const betweenBigInt = <
 const ltBigInt = <input, const max extends bigint>(
   max: max
 ): GuardExcludeP<input, bigint, never> =>
-  when((value) => isBigInt(value) && value < max);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.bigint.gt(min)` matches **bigint** greater than `min`.
@@ -1120,7 +873,7 @@ const ltBigInt = <input, const max extends bigint>(
 const gtBigInt = <input, const min extends bigint>(
   min: min
 ): GuardExcludeP<input, bigint, never> =>
-  when((value) => isBigInt(value) && value > min);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.bigint.lte(max)` matches **bigint** smaller than or equal to `max`.
@@ -1134,7 +887,7 @@ const gtBigInt = <input, const min extends bigint>(
 const lteBigInt = <input, const max extends bigint>(
   max: max
 ): GuardExcludeP<input, bigint, never> =>
-  when((value) => isBigInt(value) && value <= max);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.bigint.gte(min)` matches **bigint** greater than or equal to `min`.
@@ -1148,7 +901,7 @@ const lteBigInt = <input, const max extends bigint>(
 const gteBigInt = <input, const min extends bigint>(
   min: min
 ): GuardExcludeP<input, bigint, never> =>
-  when((value) => isBigInt(value) && value >= min);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.bigint.positive()` matches **positive** bigints.
@@ -1160,7 +913,7 @@ const gteBigInt = <input, const min extends bigint>(
  *   .with(P.bigint.positive(), () => 'bigint > 0')
  */
 const positiveBigInt = <input>(): GuardExcludeP<input, bigint, never> =>
-  when((value) => isBigInt(value) && value > 0);
+  when((value) => { throw new Error("STUB"); });
 
 /**
  * `P.bigint.negative()` matches **negative** bigints.
@@ -1172,22 +925,22 @@ const positiveBigInt = <input>(): GuardExcludeP<input, bigint, never> =>
  *   .with(P.bigint.negative(), () => 'bigint < 0')
  */
 const negativeBigInt = <input>(): GuardExcludeP<input, bigint, never> =>
-  when((value) => isBigInt(value) && value < 0);
+  when((value) => { throw new Error("STUB"); });
 
 const bigintChainable = <pattern extends Matcher<any, any, any, any, any>>(
   pattern: pattern
 ): BigIntChainable<pattern> =>
   Object.assign(chainable(pattern), {
     between: (min: bigint, max: bigint) =>
-      bigintChainable(intersection(pattern, betweenBigInt(min, max))),
-    lt: (max: bigint) => bigintChainable(intersection(pattern, ltBigInt(max))),
-    gt: (min: bigint) => bigintChainable(intersection(pattern, gtBigInt(min))),
+      { throw new Error("STUB"); },
+    lt: (max: bigint) => { throw new Error("STUB"); },
+    gt: (min: bigint) => { throw new Error("STUB"); },
     lte: (max: bigint) =>
-      bigintChainable(intersection(pattern, lteBigInt(max))),
+      { throw new Error("STUB"); },
     gte: (min: bigint) =>
-      bigintChainable(intersection(pattern, gteBigInt(min))),
-    positive: () => bigintChainable(intersection(pattern, positiveBigInt())),
-    negative: () => bigintChainable(intersection(pattern, negativeBigInt())),
+      { throw new Error("STUB"); },
+    positive: () => { throw new Error("STUB"); },
+    negative: () => { throw new Error("STUB"); },
   }) as any;
 
 /**
@@ -1251,7 +1004,7 @@ export const nonNullable: NonNullablePattern = chainable(when(isNonNullable));
 export function instanceOf<T extends AnyConstructor>(
   classConstructor: T
 ): Chainable<GuardP<unknown, InstanceType<T>>> {
-  return chainable(when(isInstanceOf(classConstructor)));
+    throw new Error("STUB");
 }
 
 /**
@@ -1272,5 +1025,5 @@ export function shape<input, const pattern extends Pattern<input>>(
   pattern: pattern
 ): Chainable<GuardP<input, InvertPattern<pattern, input>>>;
 export function shape(pattern: UnknownValuePattern) {
-  return chainable(when(isMatching(pattern)));
+    throw new Error("STUB");
 }

@@ -38,7 +38,7 @@ export const matchPattern = (
     const matcher = pattern[symbols.matcher]();
     const { matched, selections } = matcher.match(value);
     if (matched && selections) {
-      Object.keys(selections).forEach((key) => select(key, selections[key]));
+      Object.keys(selections).forEach((key) => { throw new Error("STUB"); });
     }
     return matched;
   }
@@ -85,10 +85,10 @@ export const matchPattern = (
 
         return (
           startPatterns.every((subPattern, i) =>
-            matchPattern(subPattern, startValues[i], select)
+            { throw new Error("STUB"); }
           ) &&
           endPatterns.every((subPattern, i) =>
-            matchPattern(subPattern, endValues[i], select)
+            { throw new Error("STUB"); }
           ) &&
           (variadicPatterns.length === 0
             ? true
@@ -98,18 +98,13 @@ export const matchPattern = (
 
       return pattern.length === value.length
         ? pattern.every((subPattern, i) =>
-            matchPattern(subPattern, value[i], select)
+            { throw new Error("STUB"); }
           )
         : false;
     }
 
     return Reflect.ownKeys(pattern).every((k): boolean => {
-      const subPattern = pattern[k];
-
-      return (
-        (k in value || isOptionalPattern(subPattern)) &&
-        matchPattern(subPattern, value[k], select)
-      );
+        throw new Error("STUB");
     });
   }
 
@@ -132,4 +127,4 @@ export const getSelectionKeys = (pattern: any): string[] => {
 export const flatMap = <a, b>(
   xs: readonly a[],
   f: (v: a) => readonly b[]
-): b[] => xs.reduce<b[]>((acc, x) => acc.concat(f(x)), []);
+): b[] => xs.reduce<b[]>((acc, x) => { throw new Error("STUB"); }, []);

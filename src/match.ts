@@ -48,47 +48,7 @@ class MatchExpression<input, output> {
   constructor(private input: input, private state: MatchState<output>) {}
 
   with(...args: any[]): MatchExpression<input, output> {
-    if (this.state.matched) return this;
-
-    const handler: (selection: unknown, value: input) => output =
-      args[args.length - 1];
-
-    const patterns: Pattern<input>[] = [args[0]];
-    let predicate: ((value: input) => unknown) | undefined = undefined;
-
-    if (args.length === 3 && typeof args[1] === 'function') {
-      // case with guard as second argument
-      predicate = args[1];
-    } else if (args.length > 2) {
-      // case with several patterns
-      patterns.push(...args.slice(1, args.length - 1));
-    }
-
-    let hasSelections = false;
-    let selected: Record<string, unknown> = {};
-    const select = (key: string, value: unknown) => {
-      hasSelections = true;
-      selected[key] = value;
-    };
-
-    const matched =
-      patterns.some((pattern) => matchPattern(pattern, this.input, select)) &&
-      (predicate ? Boolean(predicate(this.input)) : true);
-
-    const selections = hasSelections
-      ? symbols.anonymousSelectKey in selected
-        ? selected[symbols.anonymousSelectKey]
-        : selected
-      : this.input;
-
-    const state = matched
-      ? {
-          matched: true as const,
-          value: handler(selections, this.input),
-        }
-      : unmatched;
-
-    return new MatchExpression(this.input, state);
+      throw new Error("STUB");
   }
 
   when(
@@ -108,28 +68,26 @@ class MatchExpression<input, output> {
   }
 
   otherwise(handler: (value: input) => output): output {
-    if (this.state.matched) return this.state.value;
-    return handler(this.input);
+      throw new Error("STUB");
   }
 
   exhaustive(unexpectedValueHandler = defaultCatcher): output {
-    if (this.state.matched) return this.state.value;
-    return unexpectedValueHandler(this.input);
+      throw new Error("STUB");
   }
 
   run(): output {
-    return this.exhaustive();
+      throw new Error("STUB");
   }
 
   returnType() {
-    return this;
+      throw new Error("STUB");
   }
 
   narrow() {
-    return this;
+      throw new Error("STUB");
   }
 }
 
 function defaultCatcher(input: unknown): never {
-  throw new NonExhaustiveError(input);
+    throw new Error("STUB");
 }

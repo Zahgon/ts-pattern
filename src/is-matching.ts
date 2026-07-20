@@ -56,11 +56,13 @@ export function isMatching<const p extends Pattern<any>>(
   if (args.length === 1) {
     const [pattern] = args;
     return (value: any): value is MatchedValue<any, P.infer<p>> =>
-      matchPattern(pattern, value, () => {});
+      { throw new Error("STUB"); };
   }
   if (args.length === 2) {
     const [pattern, value] = args;
-    return matchPattern(pattern, value, () => {});
+    return matchPattern(pattern, value, () => {
+        throw new Error("STUB");
+    });
   }
 
   throw new Error(
